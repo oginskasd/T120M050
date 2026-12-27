@@ -1,0 +1,56 @@
+<form [formRoot]="companyForm" class="space-y-4 rounded-xl bg-white p-6 shadow-md">
+  <app-text-field [field]="companyForm.name" label="Įmonės pavadinimas" />
+  <app-text-field [field]="companyForm.code" label="Įmonės kodas" />
+  <app-text-field [field]="companyForm.vatCode" label="PVM registracijos kodas" />
+  <app-text-field [field]="companyForm.address" label="Adresas" />
+  <app-text-field [field]="companyForm.email" label="El. pašto adresas" type="email" />
+  <app-text-field
+    [field]="companyForm.phone"
+    label="Telefonas"
+    type="tel"
+    placeholder="+37065312345"
+  />
+
+  <h2 class="pt-2 text-lg font-semibold text-slate-800">Kontaktai</h2>
+
+  @for (contact of companyForm.contacts; track contact) {
+    <fieldset class="rounded-lg border border-slate-200 p-4">
+      <legend class="px-1 text-sm font-medium text-slate-500">Kontaktas {{ $index + 1 }}</legend>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <app-text-field [field]="contact.firstName" label="Vardas" />
+        <app-text-field [field]="contact.lastName" label="Pavardė" />
+        <app-text-field [field]="contact.position" label="Pareigos" />
+        <app-text-field
+          [field]="contact.phone"
+          label="Telefono numeris"
+          type="tel"
+          placeholder="+37065312345"
+        />
+      </div>
+
+      <button
+        type="button"
+        (click)="removeContact($index)"
+        class="mt-3 rounded-lg px-3 py-1 text-sm text-slate-500 hover:bg-red-50 hover:text-red-600"
+      >
+        Pašalinti
+      </button>
+    </fieldset>
+  }
+
+  <button
+    type="button"
+    (click)="addContact()"
+    class="w-full rounded-lg border border-blue-600 py-2 font-medium text-blue-600 hover:bg-blue-50"
+  >
+    Pridėti kontaktą
+  </button>
+
+  <button
+    type="submit"
+    class="w-full rounded-lg bg-blue-600 py-2 font-semibold text-white hover:bg-blue-700"
+  >
+    Registruoti įmonę
+  </button>
+</form>

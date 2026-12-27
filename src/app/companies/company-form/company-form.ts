@@ -1,0 +1,77 @@
+import { Component, signal } from '@angular/core';
+import { applyEach, email, form, FormRoot, pattern, required } from '@angular/forms/signals';
+import { TextField } from '../../shared/text-field/text-field';
+import { CompanyDraft, ContactDraft } from '../company';
+
+// Not maxLength: it also limits the input itself, so a long pasted name would be cut silently.
+const NAME = /^.{2,30}$/;
+const DIGITS = /^\d+$/;
+const VAT_CODE = /^(LT)?\d+$/;
+const PHONE = /^\+\d{9,11}$/;
+
+const PHONE_MESSAGE = 'Formatas: +37065312345 (10–12 simbolių)';
+
+const EMPTY_CONTACT: ContactDraft = { firstName: '', lastName: '', position: '', phone: '' };
+
+const EMPTY_DRAFT: CompanyDraft = {
+  name: '',
+  code: '',
+  vatCode: '',
+  address: '',
+  email: '',
+  phone: '',
+  contacts: [],
+};
+
+@Component({
+  selector: 'app-company-form',
+  imports: [FormRoot, TextField],
+  templateUrl: './company-form.html',
+})
+export class CompanyForm {
+  private readonly draft = signal<CompanyDraft>(EMPTY_DRAFT);
+
+  protected readonly companyForm = form(
+    this.draft,
+    (path) => {
+      required(path.name, { message: 'Įveskite įmonės pavadinimą' });
+      pattern(path.name, NAME, { message: 'Pavadinimas turi būti 2–30 simbolių' });
+
+      pattern(path.code, DIGITS, { message: 'Įmonės kodą sudaro tik skaičiai' });
+      pattern(path.vatCode, VAT_CODE, { message: 'PVM kodas: tik skaičiai arba LT ir skaičiai' });
+
+      required(path.email, { message: 'Įveskite el. pašto adresą' });
+      email(path.email, { message: 'Neteisingas el. pašto adresas' });
+
+      pattern(path.phone, PHONE, { message: PHONE_MESSAGE });
+
+      applyEach(path.contacts, (contact) => {
+        required(contact.firstName, { message: 'Įveskite vardą' });
+        required(contact.lastName, { message: 'Įveskite pavardę' });
+        pattern(contact.phone, PHONE, { message: PHONE_MESSAGE });
+      });
+    },
+    {
+      submission: {
+        action: async (field) => {
+          console.log(field().value());
+          field().reset(EMPTY_DRAFT);
+        },
+      },
+    },
+  );
+
+  protected addContact(): void {
+    this.draft.update((draft) => ({
+      ...draft,
+      contacts: [...draft.contacts, { ...EMPTY_CONTACT }],
+    }));
+  }
+
+  protected removeContact(index: number): void {
+    this.draft.update((draft) => ({
+      ...draft,
+      contacts: draft.contacts.filter((_, contactIndex) => contactIndex !== index),
+    }));
+  }
+}
