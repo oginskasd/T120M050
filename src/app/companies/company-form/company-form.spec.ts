@@ -2,19 +2,33 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CompanyStore } from '../company-store';
 import { CompanyForm } from './company-form';
 
+// jsdom does not support showModal() and close() yet.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
+
 describe('CompanyForm', () => {
   let fixture: ComponentFixture<CompanyForm>;
   let element: HTMLElement;
+  let dialog: HTMLDialogElement;
   const add = vi.fn<CompanyStore['add']>();
+  const saved = vi.fn();
 
   beforeEach(async () => {
     add.mockReset().mockResolvedValue();
+    saved.mockReset();
     TestBed.configureTestingModule({
       providers: [{ provide: CompanyStore, useValue: { add } }],
     });
     fixture = TestBed.createComponent(CompanyForm);
     element = fixture.nativeElement;
     await fixture.whenStable();
+    fixture.componentInstance.saved.subscribe(saved);
+    fixture.componentInstance.open();
+    dialog = element.querySelector('dialog')!;
   });
 
   function getInput(label: string): HTMLInputElement {
@@ -56,7 +70,7 @@ describe('CompanyForm', () => {
     enterValue('El. pašto adresas', 'info@example.com');
   }
 
-  it('saves the company with its contacts and clears the form when submitted', async () => {
+  it('saves the company with its contacts, clears the form and closes when submitted', async () => {
     fillRequiredFields();
     enterValue('Įmonės kodas', '304567891');
     enterValue('PVM registracijos kodas', 'LT123456789');
@@ -91,10 +105,11 @@ describe('CompanyForm', () => {
       Array(6).fill(''),
     );
     expect(getErrors()).toEqual([]);
-    expect(element.textContent).toContain('Įmonė sėkmingai išsaugota');
+    expect(saved).toHaveBeenCalledTimes(1);
+    expect(dialog.open).toBe(false);
   });
 
-  it('shows the reason and keeps the values when saving fails', async () => {
+  it('shows the reason, keeps the values and stays open when saving fails', async () => {
     add.mockRejectedValue(new Error('Permission denied'));
     fillRequiredFields();
     await submit();
@@ -102,7 +117,8 @@ describe('CompanyForm', () => {
     expect(getErrors()).toEqual([
       'Nepavyko išsaugoti įmonės. Trūksta teisių šiam veiksmui atlikti.',
     ]);
-    expect(element.textContent).not.toContain('Įmonė sėkmingai išsaugota');
+    expect(saved).not.toHaveBeenCalled();
+    expect(dialog.open).toBe(true);
     expect(getInput('Įmonės pavadinimas').value).toBe('Baltic Soft');
   });
 
@@ -116,20 +132,20 @@ describe('CompanyForm', () => {
     expect(button.disabled).toBe(true);
     expect(button.textContent?.trim()).toBe('Saugoma…');
     expect(getInput('Adresas').matches(':disabled')).toBe(true);
+    expect(dialog.getAttribute('closedby')).toBe('none');
 
     finishSaving();
     await vi.waitFor(() => expect(button.disabled).toBe(false));
     expect(getInput('Adresas').matches(':disabled')).toBe(false);
   });
 
-  it('hides the success message on the next submit, even an invalid one', async () => {
+  it('keeps the values when closed without saving', async () => {
     fillRequiredFields();
-    await submit();
-    expect(element.textContent).toContain('Įmonė sėkmingai išsaugota');
+    await clickButton('Uždaryti');
 
-    await submit();
-
-    expect(element.textContent).not.toContain('Įmonė sėkmingai išsaugota');
+    expect(dialog.open).toBe(false);
+    expect(add).not.toHaveBeenCalled();
+    expect(getInput('Įmonės pavadinimas').value).toBe('Baltic Soft');
   });
 
   it('accepts empty optional fields', async () => {

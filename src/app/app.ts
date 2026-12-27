@@ -1,13 +1,18 @@
 import { Component, inject } from '@angular/core';
-import { CompanyForm } from './companies/company-form/company-form';
-import { CompanyList } from './companies/company-list/company-list';
-import { CompanyStore } from './companies/company-store';
+import { Router, RouterOutlet } from '@angular/router';
+import { AuthStore } from './auth/auth-store';
 
 @Component({
   selector: 'app-root',
-  imports: [CompanyForm, CompanyList],
+  imports: [RouterOutlet],
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly companyStore = inject(CompanyStore);
+  protected readonly authStore = inject(AuthStore);
+  private readonly router = inject(Router);
+
+  protected async logout(): Promise<void> {
+    await this.authStore.logout();
+    await this.router.navigateByUrl('/login');
+  }
 }

@@ -7,6 +7,7 @@ import {
   Service,
 } from '@angular/core';
 import { Database, get, push, ref } from '@angular/fire/database';
+import { AuthStore } from '../auth/auth-store';
 import { errorMessage } from '../shared/error-message';
 import { withTimeout } from '../shared/with-timeout';
 import { Company, CompanyDraft } from './company';
@@ -17,8 +18,13 @@ const COMPANIES_PATH = 'companies';
 export class CompanyStore {
   private readonly database = inject(Database);
   private readonly injector = inject(EnvironmentInjector);
+  private readonly authStore = inject(AuthStore);
 
-  private readonly companiesResource = resource({ loader: () => this.load() });
+  // Without a user the params are undefined, so nothing is requested. A new user triggers a reload.
+  private readonly companiesResource = resource({
+    params: () => this.authStore.user()?.uid,
+    loader: () => this.load(),
+  });
 
   // Reading the value of a failed resource throws, so check it first.
   readonly companies = computed(() =>

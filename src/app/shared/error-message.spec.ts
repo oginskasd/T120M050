@@ -20,6 +20,22 @@ describe('errorMessage', () => {
     expect(errorMessage(error)).toBe('Trūksta teisių šiam veiksmui atlikti.');
   });
 
+  it.each([
+    ['auth/invalid-credential', 'Neteisingas el. paštas arba slaptažodis.'],
+    ['auth/wrong-password', 'Neteisingas el. paštas arba slaptažodis.'],
+    ['auth/user-not-found', 'Neteisingas el. paštas arba slaptažodis.'],
+    ['auth/email-already-in-use', 'Šis el. paštas jau užregistruotas.'],
+    ['auth/weak-password', 'Slaptažodis per silpnas – bent 6 simboliai.'],
+    ['auth/invalid-email', 'Neteisingas el. pašto adresas.'],
+    ['auth/too-many-requests', 'Per daug bandymų. Pabandykite vėliau.'],
+    [
+      'auth/network-request-failed',
+      'Nepavyko prisijungti prie serverio. Patikrinkite interneto ryšį.',
+    ],
+  ])('explains %s', (code, message) => {
+    expect(errorMessage(Object.assign(new Error('Failed'), { code }))).toBe(message);
+  });
+
   it('falls back to a general message', () => {
     expect(errorMessage(new Error('Boom'))).toBe('Įvyko nenumatyta klaida. Bandykite dar kartą.');
   });

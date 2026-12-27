@@ -1,0 +1,22 @@
+<form [formRoot]="authForm" class="mx-auto max-w-sm space-y-4 rounded-xl bg-white p-6 shadow-md">
+  <h2 class="text-center text-xl font-semibold text-slate-800">{{ texts().title }}</h2>
+
+  <app-text-field [field]="authForm.email" label="El. paštas" type="email" />
+  <app-text-field [field]="authForm.password" label="Slaptažodis" type="password" />
+
+  <button
+    type="submit"
+    [disabled]="authForm().submitting()"
+    class="w-full rounded-lg bg-blue-600 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+  >
+    {{ texts().button }}
+  </button>
+
+  @if (authError(); as reason) {
+    <p role="alert" class="text-center text-red-600">{{ reason }}</p>
+  }
+
+  <a [routerLink]="texts().linkPath" class="block text-center text-blue-600 hover:underline">
+    {{ texts().link }}
+  </a>
+</form>

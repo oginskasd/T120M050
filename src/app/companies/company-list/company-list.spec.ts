@@ -55,14 +55,14 @@ describe('CompanyList', () => {
     fixture.componentRef.setInput('companies', [COMPANY, { ...COMPANY, id: '2', name: 'Kita' }]);
     await fixture.whenStable();
 
-    const cards = element.querySelectorAll('article');
-    expect(cards.length).toBe(2);
-    expect(cards[0].textContent).toContain('Baltic Soft');
-    expect(cards[0].textContent).toContain('304567891');
-    expect(cards[0].textContent).toContain('info@example.com');
-    expect(cards[0].textContent).toContain('Jonas Jonaitis');
-    expect(cards[0].textContent).toContain('Vadovas');
-    expect(cards[0].textContent).not.toContain('PVM');
-    expect(cards[1].textContent).toContain('Kita');
+    const rows = element.querySelectorAll(':scope > ul > li');
+    expect(rows.length).toBe(2);
+    expect(rows[0].textContent).toContain('Baltic Soft');
+    expect(rows[0].textContent).toContain('304567891');
+    expect(rows[0].textContent).toContain('info@example.com');
+    expect(rows[0].textContent).toContain('Jonas Jonaitis');
+    expect(rows[0].textContent).toContain('Vadovas');
+    expect(rows[0].textContent).not.toContain('PVM');
+    expect(rows[1].textContent).toContain('Kita');
   });
 });

@@ -1,14 +1,24 @@
-<main class="min-h-screen bg-slate-100 px-4 py-10">
+<div class="min-h-screen bg-slate-100 px-4 py-6">
   <div class="mx-auto max-w-5xl">
-    <h1 class="mb-8 text-center text-3xl font-bold text-slate-800">Mini CRM</h1>
+    <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <h1 class="text-3xl font-bold text-slate-800">Mini CRM</h1>
 
-    <app-company-form class="mx-auto mb-10 block max-w-xl" />
+      @if (authStore.user(); as user) {
+        <div class="flex items-center gap-4">
+          <span class="text-slate-600">{{ user.email }}</span>
+          <button
+            type="button"
+            (click)="logout()"
+            class="rounded-lg border border-slate-300 px-4 py-2 text-slate-700 hover:bg-slate-200"
+          >
+            Atsijungti
+          </button>
+        </div>
+      }
+    </header>
 
-    <app-company-list
-      [companies]="companyStore.companies()"
-      [loading]="companyStore.loading()"
-      [errorMessage]="companyStore.errorMessage()"
-      (retry)="companyStore.reload()"
-    />
+    <main>
+      <router-outlet />
+    </main>
   </div>
-</main>
+</div>

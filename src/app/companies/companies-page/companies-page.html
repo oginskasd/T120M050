@@ -1,0 +1,23 @@
+<div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+  <h2 class="text-xl font-semibold text-slate-800">Įmonės</h2>
+  <button
+    type="button"
+    (click)="saved.set(false); companyForm.open()"
+    class="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white hover:bg-blue-700"
+  >
+    Registruoti įmonę
+  </button>
+</div>
+
+@if (saved()) {
+  <p role="status" class="mb-4 text-green-700">Įmonė sėkmingai išsaugota</p>
+}
+
+<app-company-list
+  [companies]="companyStore.companies()"
+  [loading]="companyStore.loading()"
+  [errorMessage]="companyStore.errorMessage()"
+  (retry)="companyStore.reload()"
+/>
+
+<app-company-form #companyForm (saved)="saved.set(true)" />

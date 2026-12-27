@@ -10,7 +10,7 @@ import { FieldTree, FormField } from '@angular/forms/signals';
 export class TextField {
   readonly field = input.required<FieldTree<string>>();
   readonly label = input.required<string>();
-  readonly type = input<'text' | 'email' | 'tel'>('text');
+  readonly type = input<'text' | 'email' | 'tel' | 'password'>('text');
   readonly placeholder = input('');
 
   protected readonly errorMessage = computed(() => {
