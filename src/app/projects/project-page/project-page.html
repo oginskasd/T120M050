@@ -1,7 +1,17 @@
 <a routerLink="/projects" class="mb-4 inline-block text-blue-700 hover:underline">
   ← Visi projektai
 </a>
-<app-page-header [heading]="project()?.name ?? 'Projektas'" />
+<app-page-header [heading]="project()?.name ?? 'Projektas'">
+  @if (project()) {
+    <button appButton type="button" (click)="taskSaved.set(false); taskForm.openNew(id())">
+      Nauja užduotis
+    </button>
+  }
+</app-page-header>
+
+@if (taskSaved()) {
+  <app-message type="success" class="mb-4">Užduotis išsaugota</app-message>
+}
 
 <app-load-state
   [loading]="loading()"
@@ -21,3 +31,5 @@
     </app-load-state>
   }
 </app-load-state>
+
+<app-task-form #taskForm (saved)="taskSaved.set(true)" />

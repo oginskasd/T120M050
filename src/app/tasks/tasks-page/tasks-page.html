@@ -1,4 +1,12 @@
-<app-page-header heading="Užduotys" />
+<app-page-header heading="Užduotys">
+  <button appButton type="button" (click)="taskSaved.set(false); taskForm.openNew()">
+    Nauja užduotis
+  </button>
+</app-page-header>
+
+@if (taskSaved()) {
+  <app-message type="success" class="mb-4">Užduotis išsaugota</app-message>
+}
 
 <app-load-state
   [loading]="loading()"
@@ -8,3 +16,5 @@
 >
   <app-task-list [tasks]="tasks()" />
 </app-load-state>
+
+<app-task-form #taskForm (saved)="taskSaved.set(true)" />

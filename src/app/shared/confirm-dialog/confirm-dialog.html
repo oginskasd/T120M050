@@ -1,0 +1,16 @@
+<app-dialog heading="Patvirtinkite šalinimą" [busy]="busy()">
+  <p>{{ message() }}</p>
+
+  @if (errorMessage(); as reason) {
+    <app-message type="error" class="mt-4">Nepavyko pašalinti. {{ reason }}</app-message>
+  }
+
+  <div class="mt-6 flex justify-end gap-3">
+    <button appButton type="button" variant="secondary" [disabled]="busy()" (click)="close()">
+      Atšaukti
+    </button>
+    <button appButton type="button" variant="danger" [disabled]="busy()" (click)="confirmed.emit()">
+      Pašalinti
+    </button>
+  </div>
+</app-dialog>

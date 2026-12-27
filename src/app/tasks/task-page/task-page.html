@@ -1,5 +1,31 @@
 <a routerLink="/tasks" class="mb-4 inline-block text-blue-700 hover:underline">← Visos užduotys</a>
-<app-page-header heading="Užduotis" />
+<app-page-header heading="Užduotis">
+  @if (isOwner() && task(); as task) {
+    <button
+      appButton
+      type="button"
+      variant="secondary"
+      (click)="clearResult(); taskForm.openEdit(task)"
+    >
+      Redaguoti
+    </button>
+    <button
+      appButton
+      type="button"
+      variant="danger"
+      (click)="deleteError.set(null); confirmDialog.open()"
+    >
+      Pašalinti
+    </button>
+  }
+</app-page-header>
+
+@if (taskSaved()) {
+  <app-message type="success" class="mb-4">Užduotis išsaugota</app-message>
+}
+@if (saveError(); as reason) {
+  <app-message type="error" class="mb-4">Nepavyko išsaugoti. {{ reason }}</app-message>
+}
 
 <app-load-state
   [loading]="loading()"
@@ -14,5 +40,24 @@
       [assigneeName]="task.assigneeId && userStore.nameOf(task.assigneeId)"
       [ownerName]="userStore.nameOf(task.ownerId)"
     />
+
+    @if (isOwner()) {
+      <app-task-status-select
+        class="mt-6 block max-w-xs"
+        [status]="task.status"
+        (statusChange)="setStatus($event)"
+      />
+    } @else {
+      <p class="mt-6 text-slate-600">Keisti ir šalinti gali tik užduoties autorius.</p>
+    }
   }
 </app-load-state>
+
+<app-task-form #taskForm (saved)="taskSaved.set(true)" />
+<app-confirm-dialog
+  #confirmDialog
+  message="Ar tikrai norite pašalinti užduotį? Kartu bus pašalinti ir jos komentarai."
+  [busy]="deleting()"
+  [errorMessage]="deleteError()"
+  (confirmed)="remove()"
+/>

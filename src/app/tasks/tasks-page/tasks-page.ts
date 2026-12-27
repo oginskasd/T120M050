@@ -1,15 +1,18 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ProjectStore } from '../../projects/project-store';
+import { Button } from '../../shared/button';
 import { LoadState } from '../../shared/load-state/load-state';
+import { Message } from '../../shared/message/message';
 import { PageHeader } from '../../shared/page-header/page-header';
 import { UserStore } from '../../users/user-store';
 import { TaskListItem } from '../task';
+import { TaskForm } from '../task-form/task-form';
 import { TaskList } from '../task-list/task-list';
 import { TaskStore } from '../task-store';
 
 @Component({
   selector: 'app-tasks-page',
-  imports: [LoadState, PageHeader, TaskList],
+  imports: [Button, LoadState, Message, PageHeader, TaskForm, TaskList],
   templateUrl: './tasks-page.html',
 })
 export class TasksPage {
@@ -22,6 +25,7 @@ export class TasksPage {
   protected readonly errorMessage = computed(
     () => this.stores.map((store) => store.errorMessage()).find((message) => message) ?? null,
   );
+  protected readonly taskSaved = signal(false);
   protected readonly tasks = computed(() =>
     this.taskStore.tasks().map((task): TaskListItem => ({
       ...task,

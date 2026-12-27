@@ -1,0 +1,36 @@
+<app-dialog
+  [heading]="taskId() ? 'Užduoties redagavimas' : 'Nauja užduotis'"
+  [busy]="taskForm().submitting()"
+>
+  <form [formRoot]="taskForm">
+    <fieldset [disabled]="taskForm().submitting()" class="space-y-4">
+      <app-text-field [field]="taskForm.title" label="Pavadinimas" />
+      <app-text-field [field]="taskForm.description" label="Aprašymas" [multiline]="true" />
+      <app-select-field
+        [field]="taskForm.projectId"
+        label="Projektas"
+        [options]="projectOptions()"
+      />
+      <div class="grid gap-4 sm:grid-cols-2">
+        <app-select-field [field]="taskForm.status" label="Būsena" [options]="statusOptions" />
+        <app-text-field [field]="taskForm.dueDate" label="Terminas" type="date" />
+      </div>
+      <app-select-field
+        [field]="taskForm.assigneeId"
+        label="Atsakingas"
+        [options]="assigneeOptions()"
+      />
+
+      @if (saveError(); as reason) {
+        <app-message type="error">Nepavyko išsaugoti. {{ reason }}</app-message>
+      }
+
+      <div class="flex justify-end gap-3">
+        <button appButton type="button" variant="secondary" (click)="close()">Atšaukti</button>
+        <button appButton type="submit">
+          {{ taskForm().submitting() ? 'Saugoma…' : 'Išsaugoti' }}
+        </button>
+      </div>
+    </fieldset>
+  </form>
+</app-dialog>

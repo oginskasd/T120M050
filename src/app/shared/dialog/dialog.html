@@ -1,0 +1,10 @@
+<!-- While busy, Esc must not close the dialog, otherwise a failed save would go unnoticed. -->
+<dialog
+  #dialog
+  [attr.aria-label]="heading()"
+  [attr.closedby]="busy() ? 'none' : 'closerequest'"
+  class="m-auto w-[calc(100%-2rem)] max-w-xl rounded-xl bg-white p-6 text-slate-800 shadow-xl backdrop:bg-slate-900/50"
+>
+  <h2 class="mb-4 text-xl font-semibold">{{ heading() }}</h2>
+  <ng-content />
+</dialog>

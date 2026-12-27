@@ -26,6 +26,7 @@ describe('TasksPage', () => {
   const loading = signal(false);
   const errorMessage = signal<string | null>(null);
   const reload = vi.fn();
+  const add = vi.fn<TaskStore['add']>();
   const ready = { loading: signal(false), errorMessage: signal(null), reload: vi.fn() };
 
   beforeEach(async () => {
@@ -33,21 +34,29 @@ describe('TasksPage', () => {
     loading.set(false);
     errorMessage.set(null);
     reload.mockReset();
+    add.mockReset().mockResolvedValue();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         {
           provide: TaskStore,
           useValue: {
-            ...{ tasks, loading, errorMessage, reload },
+            ...{ tasks, loading, errorMessage, reload, add },
             byId: (id: string) => tasks().find((task) => task.id === id),
           },
         },
         {
           provide: ProjectStore,
-          useValue: { ...ready, nameOf: (id: string) => `Projektas ${id}` },
+          useValue: {
+            ...ready,
+            projects: signal([{ id: 'project-01', name: 'Svetainė' }]),
+            nameOf: (id: string) => `Projektas ${id}`,
+          },
         },
-        { provide: UserStore, useValue: { ...ready, nameOf: (id: string) => `Vardas ${id}` } },
+        {
+          provide: UserStore,
+          useValue: { ...ready, users: signal([]), nameOf: (id: string) => `Vardas ${id}` },
+        },
       ],
     });
     fixture = TestBed.createComponent(TasksPage);
@@ -88,5 +97,30 @@ describe('TasksPage', () => {
 
     element.querySelector<HTMLButtonElement>('app-load-state button')!.click();
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('says that a new task was saved until the form is opened again', async () => {
+    const openForm = element.querySelector<HTMLButtonElement>('app-page-header button')!;
+    expect(openForm.textContent?.trim()).toBe('Nauja užduotis');
+    openForm.click();
+    const dialog = element.querySelector('dialog')!;
+    expect(dialog.open).toBe(true);
+
+    const title = dialog.querySelector('input')!;
+    title.value = 'Nauja';
+    title.dispatchEvent(new Event('input'));
+    const project = dialog.querySelector('select')!;
+    project.value = 'project-01';
+    project.dispatchEvent(new Event('input'));
+    dialog.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+
+    await vi.waitFor(() =>
+      expect(element.querySelector('[role="status"]')?.textContent).toBe('Užduotis išsaugota'),
+    );
+    expect(add).toHaveBeenCalledTimes(1);
+
+    openForm.click();
+    await fixture.whenStable();
+    expect(element.querySelector('[role="status"]')).toBeNull();
   });
 });

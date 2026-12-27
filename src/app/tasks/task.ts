@@ -6,6 +6,11 @@ export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
   done: 'Atlikta',
 };
 
+export const TASK_STATUS_OPTIONS = Object.entries(TASK_STATUS_LABELS).map(([value, label]) => ({
+  value,
+  label,
+}));
+
 export interface TaskDraft {
   title: string;
   description: string;
