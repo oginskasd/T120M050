@@ -1,4 +1,12 @@
-<app-page-header heading="Projektai" />
+<app-page-header heading="Projektai">
+  <button appButton type="button" (click)="projectSaved.set(false); projectForm.openNew()">
+    Naujas projektas
+  </button>
+</app-page-header>
+
+@if (projectSaved()) {
+  <app-message type="success" class="mb-4">Projektas išsaugotas</app-message>
+}
 
 <app-load-state
   [loading]="loading()"
@@ -18,3 +26,5 @@
     }
   </ul>
 </app-load-state>
+
+<app-project-form #projectForm (saved)="projectSaved.set(true)" />

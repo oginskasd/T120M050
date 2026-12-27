@@ -1,0 +1,22 @@
+<app-dialog
+  [heading]="projectId() ? 'Projekto redagavimas' : 'Naujas projektas'"
+  [busy]="projectForm().submitting()"
+>
+  <form [formRoot]="projectForm">
+    <fieldset [disabled]="projectForm().submitting()" class="space-y-4">
+      <app-text-field [field]="projectForm.name" label="Pavadinimas" />
+      <app-text-field [field]="projectForm.description" label="Aprašymas" [multiline]="true" />
+
+      @if (saveError(); as reason) {
+        <app-message type="error">Nepavyko išsaugoti. {{ reason }}</app-message>
+      }
+
+      <div class="flex justify-end gap-3">
+        <button appButton type="button" variant="secondary" (click)="close()">Atšaukti</button>
+        <button appButton type="submit">
+          {{ projectForm().submitting() ? 'Saugoma…' : 'Išsaugoti' }}
+        </button>
+      </div>
+    </fieldset>
+  </form>
+</app-dialog>

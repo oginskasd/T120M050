@@ -16,6 +16,8 @@ const PROJECT: Project = {
 };
 
 describe('ProjectsPage', () => {
+  const add = vi.fn<ProjectStore['add']>().mockResolvedValue();
+
   async function render(projects: Project[]): Promise<HTMLElement> {
     const ready = { loading: signal(false), errorMessage: signal(null), reload: vi.fn() };
     const tasks = [
@@ -27,7 +29,7 @@ describe('ProjectsPage', () => {
       providers: [
         provideRouter([]),
         { provide: TaskStore, useValue: { ...ready, tasks: signal(tasks) } },
-        { provide: ProjectStore, useValue: { ...ready, projects: signal(projects) } },
+        { provide: ProjectStore, useValue: { ...ready, projects: signal(projects), add } },
         { provide: UserStore, useValue: { ...ready, nameOf: (id: string) => `Vardas ${id}` } },
       ],
     });
@@ -49,5 +51,24 @@ describe('ProjectsPage', () => {
 
   it('shows a message when there are no projects', async () => {
     expect((await render([])).textContent).toContain('Projektų dar nėra');
+  });
+
+  it('creates a project in the form', async () => {
+    const element = await render([]);
+    const openForm = element.querySelector<HTMLButtonElement>('app-page-header button')!;
+    expect(openForm.textContent?.trim()).toBe('Naujas projektas');
+    openForm.click();
+    const dialog = element.querySelector('dialog')!;
+    expect(dialog.open).toBe(true);
+
+    const name = dialog.querySelector('input')!;
+    name.value = 'Konferencija';
+    name.dispatchEvent(new Event('input'));
+    dialog.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+
+    await vi.waitFor(() =>
+      expect(element.querySelector('[role="status"]')?.textContent).toBe('Projektas išsaugotas'),
+    );
+    expect(add).toHaveBeenCalledExactlyOnceWith({ name: 'Konferencija', description: '' });
   });
 });

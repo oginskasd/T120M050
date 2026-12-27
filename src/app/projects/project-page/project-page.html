@@ -2,15 +2,25 @@
   ← Visi projektai
 </a>
 <app-page-header [heading]="project()?.name ?? 'Projektas'">
-  @if (project()) {
-    <button appButton type="button" (click)="taskSaved.set(false); taskForm.openNew(id())">
+  @if (project(); as project) {
+    @if (isOwner()) {
+      <button
+        appButton
+        type="button"
+        variant="secondary"
+        (click)="savedText.set(null); projectForm.openEdit(project)"
+      >
+        Redaguoti
+      </button>
+    }
+    <button appButton type="button" (click)="savedText.set(null); taskForm.openNew(id())">
       Nauja užduotis
     </button>
   }
 </app-page-header>
 
-@if (taskSaved()) {
-  <app-message type="success" class="mb-4">Užduotis išsaugota</app-message>
+@if (savedText(); as text) {
+  <app-message type="success" class="mb-4">{{ text }}</app-message>
 }
 
 <app-load-state
@@ -32,4 +42,5 @@
   }
 </app-load-state>
 
-<app-task-form #taskForm (saved)="taskSaved.set(true)" />
+<app-task-form #taskForm (saved)="savedText.set('Užduotis išsaugota')" />
+<app-project-form #projectForm (saved)="savedText.set('Projektas išsaugotas')" />
