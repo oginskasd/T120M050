@@ -1,1 +1,23 @@
-<app-page-header heading="Projektas" />
+<a routerLink="/projects" class="mb-4 inline-block text-blue-700 hover:underline">
+  ← Visi projektai
+</a>
+<app-page-header [heading]="project()?.name ?? 'Projektas'" />
+
+<app-load-state
+  [loading]="loading()"
+  [errorMessage]="errorMessage()"
+  [emptyText]="project() ? null : 'Projektas nerastas'"
+  (retry)="reload()"
+>
+  @if (project(); as project) {
+    @if (project.description) {
+      <p class="whitespace-pre-line wrap-break-word">{{ project.description }}</p>
+    }
+    <p class="mt-1 text-slate-600">Autorius: {{ userStore.nameOf(project.ownerId) }}</p>
+
+    <h2 class="mt-8 mb-4 text-xl font-semibold">Užduotys</h2>
+    <app-load-state [emptyText]="tasks().length ? null : 'Šiame projekte užduočių dar nėra'">
+      <app-task-list [tasks]="tasks()" />
+    </app-load-state>
+  }
+</app-load-state>

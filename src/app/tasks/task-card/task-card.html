@@ -1,0 +1,13 @@
+<div class="min-w-0 wrap-break-word">
+  <a [routerLink]="['/tasks', task().id]" class="font-semibold text-blue-700 hover:underline">
+    {{ task().title }}
+  </a>
+  <p class="text-sm text-slate-600">{{ task().projectName }}</p>
+</div>
+
+<div class="min-w-0 text-sm wrap-break-word">
+  <p>Atsakingas: {{ task().assigneeName || 'Nepriskirta' }}</p>
+  <p>Terminas: {{ task().dueDate || 'Be termino' }}</p>
+</div>
+
+<app-task-status-badge [status]="task().status" class="justify-self-start" />

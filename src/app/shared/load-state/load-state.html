@@ -1,0 +1,14 @@
+@if (loading()) {
+  <p role="status" class="text-center text-slate-600">Kraunama…</p>
+} @else if (errorMessage(); as reason) {
+  <div class="space-y-3 text-center">
+    <app-message type="error">Nepavyko užkrauti duomenų. {{ reason }}</app-message>
+    <button appButton type="button" variant="secondary" (click)="retry.emit()">
+      Bandyti dar kartą
+    </button>
+  </div>
+} @else if (emptyText(); as text) {
+  <p class="text-center text-slate-600">{{ text }}</p>
+} @else {
+  <ng-content />
+}

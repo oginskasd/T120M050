@@ -20,3 +20,9 @@ export interface Task extends TaskDraft {
   ownerId: string;
   createdAt: number;
 }
+
+// A task together with the names of its related records, ready to be shown in a list.
+export interface TaskListItem extends Task {
+  projectName: string;
+  assigneeName: string;
+}

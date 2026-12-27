@@ -1,1 +1,10 @@
 <app-page-header heading="Užduotys" />
+
+<app-load-state
+  [loading]="loading()"
+  [errorMessage]="errorMessage()"
+  [emptyText]="tasks().length ? null : 'Užduočių dar nėra'"
+  (retry)="reload()"
+>
+  <app-task-list [tasks]="tasks()" />
+</app-load-state>

@@ -1,0 +1,13 @@
+<div class="min-w-0 wrap-break-word">
+  <a [routerLink]="['/projects', project().id]" class="font-semibold text-blue-700 hover:underline">
+    {{ project().name }}
+  </a>
+  @if (project().description) {
+    <p class="text-sm whitespace-pre-line text-slate-600">{{ project().description }}</p>
+  }
+</div>
+
+<div class="min-w-0 text-sm wrap-break-word">
+  <p>Autorius: {{ ownerName() }}</p>
+  <p>Užduočių: {{ taskCount() }}</p>
+</div>

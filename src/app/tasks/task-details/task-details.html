@@ -1,0 +1,35 @@
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <h2 class="min-w-0 text-xl font-semibold wrap-break-word">{{ task().title }}</h2>
+  <app-task-status-badge [status]="task().status" />
+</div>
+
+@if (task().description) {
+  <p class="mt-3 whitespace-pre-line wrap-break-word">{{ task().description }}</p>
+}
+
+<dl class="mt-5 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+  <div>
+    <dt class="text-sm text-slate-600">Projektas</dt>
+    <dd class="wrap-break-word">
+      <a [routerLink]="['/projects', task().projectId]" class="text-blue-700 hover:underline">
+        {{ projectName() }}
+      </a>
+    </dd>
+  </div>
+  <div>
+    <dt class="text-sm text-slate-600">Terminas</dt>
+    <dd>{{ task().dueDate || 'Be termino' }}</dd>
+  </div>
+  <div>
+    <dt class="text-sm text-slate-600">Atsakingas</dt>
+    <dd class="wrap-break-word">{{ assigneeName() || 'Nepriskirta' }}</dd>
+  </div>
+  <div>
+    <dt class="text-sm text-slate-600">Autorius</dt>
+    <dd class="wrap-break-word">{{ ownerName() }}</dd>
+  </div>
+  <div>
+    <dt class="text-sm text-slate-600">Sukurta</dt>
+    <dd>{{ task().createdAt | date: 'yyyy-MM-dd HH:mm' }}</dd>
+  </div>
+</dl>

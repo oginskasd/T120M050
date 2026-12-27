@@ -1,1 +1,18 @@
+<a routerLink="/tasks" class="mb-4 inline-block text-blue-700 hover:underline">← Visos užduotys</a>
 <app-page-header heading="Užduotis" />
+
+<app-load-state
+  [loading]="loading()"
+  [errorMessage]="errorMessage()"
+  [emptyText]="task() ? null : 'Užduotis nerasta'"
+  (retry)="reload()"
+>
+  @if (task(); as task) {
+    <app-task-details
+      [task]="task"
+      [projectName]="projectStore.nameOf(task.projectId)"
+      [assigneeName]="task.assigneeId && userStore.nameOf(task.assigneeId)"
+      [ownerName]="userStore.nameOf(task.ownerId)"
+    />
+  }
+</app-load-state>
