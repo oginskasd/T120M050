@@ -14,3 +14,7 @@ export interface CompanyDraft {
   phone: string;
   contacts: ContactDraft[];
 }
+
+export interface Company extends CompanyDraft {
+  id: string;
+}

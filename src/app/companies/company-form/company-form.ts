@@ -1,7 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { applyEach, email, form, FormRoot, pattern, required } from '@angular/forms/signals';
+import { errorMessage } from '../../shared/error-message';
 import { TextField } from '../../shared/text-field/text-field';
 import { CompanyDraft, ContactDraft } from '../company';
+import { CompanyStore } from '../company-store';
 
 // Not maxLength: it also limits the input itself, so a long pasted name would be cut silently.
 const NAME = /^.{2,30}$/;
@@ -29,7 +31,12 @@ const EMPTY_DRAFT: CompanyDraft = {
   templateUrl: './company-form.html',
 })
 export class CompanyForm {
+  private readonly companyStore = inject(CompanyStore);
+
   private readonly draft = signal<CompanyDraft>(EMPTY_DRAFT);
+
+  protected readonly saved = signal(false);
+  protected readonly saveError = signal<string | null>(null);
 
   protected readonly companyForm = form(
     this.draft,
@@ -54,9 +61,16 @@ export class CompanyForm {
     {
       submission: {
         action: async (field) => {
-          console.log(field().value());
-          field().reset(EMPTY_DRAFT);
+          this.clearMessages();
+          try {
+            await this.companyStore.add(field().value());
+            field().reset(EMPTY_DRAFT);
+            this.saved.set(true);
+          } catch (error) {
+            this.saveError.set(errorMessage(error));
+          }
         },
+        onInvalid: () => this.clearMessages(),
       },
     },
   );
@@ -73,5 +87,10 @@ export class CompanyForm {
       ...draft,
       contacts: draft.contacts.filter((_, contactIndex) => contactIndex !== index),
     }));
+  }
+
+  private clearMessages(): void {
+    this.saved.set(false);
+    this.saveError.set(null);
   }
 }

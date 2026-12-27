@@ -1,7 +1,14 @@
 <main class="min-h-screen bg-slate-100 px-4 py-10">
-  <div class="mx-auto max-w-xl">
+  <div class="mx-auto max-w-5xl">
     <h1 class="mb-8 text-center text-3xl font-bold text-slate-800">Mini CRM</h1>
 
-    <app-company-form />
+    <app-company-form class="mx-auto mb-10 block max-w-xl" />
+
+    <app-company-list
+      [companies]="companyStore.companies()"
+      [loading]="companyStore.loading()"
+      [errorMessage]="companyStore.errorMessage()"
+      (retry)="companyStore.reload()"
+    />
   </div>
 </main>

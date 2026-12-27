@@ -1,13 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CompanyStore } from '../company-store';
 import { CompanyForm } from './company-form';
 
 describe('CompanyForm', () => {
   let fixture: ComponentFixture<CompanyForm>;
   let element: HTMLElement;
-  const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+  const add = vi.fn<CompanyStore['add']>();
 
   beforeEach(async () => {
-    log.mockClear();
+    add.mockReset().mockResolvedValue();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CompanyStore, useValue: { add } }],
+    });
     fixture = TestBed.createComponent(CompanyForm);
     element = fixture.nativeElement;
     await fixture.whenStable();
@@ -52,7 +56,7 @@ describe('CompanyForm', () => {
     enterValue('El. pašto adresas', 'info@example.com');
   }
 
-  it('logs the company with its contacts and clears the form when submitted', async () => {
+  it('saves the company with its contacts and clears the form when submitted', async () => {
     fillRequiredFields();
     enterValue('Įmonės kodas', '304567891');
     enterValue('PVM registracijos kodas', 'LT123456789');
@@ -65,8 +69,8 @@ describe('CompanyForm', () => {
     enterValue('Telefono numeris', '+370653123');
     await submit();
 
-    expect(log).toHaveBeenCalledTimes(1);
-    expect(log).toHaveBeenCalledWith({
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(add).toHaveBeenCalledWith({
       name: 'Baltic Soft',
       code: '304567891',
       vatCode: 'LT123456789',
@@ -87,13 +91,52 @@ describe('CompanyForm', () => {
       Array(6).fill(''),
     );
     expect(getErrors()).toEqual([]);
+    expect(element.textContent).toContain('Įmonė sėkmingai išsaugota');
+  });
+
+  it('shows the reason and keeps the values when saving fails', async () => {
+    add.mockRejectedValue(new Error('Permission denied'));
+    fillRequiredFields();
+    await submit();
+
+    expect(getErrors()).toEqual([
+      'Nepavyko išsaugoti įmonės. Trūksta teisių šiam veiksmui atlikti.',
+    ]);
+    expect(element.textContent).not.toContain('Įmonė sėkmingai išsaugota');
+    expect(getInput('Įmonės pavadinimas').value).toBe('Baltic Soft');
+  });
+
+  it('locks the form while saving, so later edits are not lost', async () => {
+    let finishSaving = () => {};
+    add.mockReturnValue(new Promise((resolve) => (finishSaving = resolve)));
+    fillRequiredFields();
+    await submit();
+
+    const button = element.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    expect(button.disabled).toBe(true);
+    expect(button.textContent?.trim()).toBe('Saugoma…');
+    expect(getInput('Adresas').matches(':disabled')).toBe(true);
+
+    finishSaving();
+    await vi.waitFor(() => expect(button.disabled).toBe(false));
+    expect(getInput('Adresas').matches(':disabled')).toBe(false);
+  });
+
+  it('hides the success message on the next submit, even an invalid one', async () => {
+    fillRequiredFields();
+    await submit();
+    expect(element.textContent).toContain('Įmonė sėkmingai išsaugota');
+
+    await submit();
+
+    expect(element.textContent).not.toContain('Įmonė sėkmingai išsaugota');
   });
 
   it('accepts empty optional fields', async () => {
     fillRequiredFields();
     await submit();
 
-    expect(log).toHaveBeenCalledWith({
+    expect(add).toHaveBeenCalledWith({
       name: 'Baltic Soft',
       code: '',
       vatCode: '',
@@ -104,10 +147,10 @@ describe('CompanyForm', () => {
     });
   });
 
-  it('shows errors and does not log when required fields are empty', async () => {
+  it('shows errors and does not save when required fields are empty', async () => {
     await submit();
 
-    expect(log).not.toHaveBeenCalled();
+    expect(add).not.toHaveBeenCalled();
     expect(getErrors()).toEqual(['Įveskite įmonės pavadinimą', 'Įveskite el. pašto adresą']);
   });
 
@@ -135,7 +178,7 @@ describe('CompanyForm', () => {
     enterValue(label, value);
     await submit();
 
-    expect(log).toHaveBeenCalledTimes(1);
+    expect(add).toHaveBeenCalledTimes(1);
   });
 
   const nameError = 'Pavadinimas turi būti 2–30 simbolių';
@@ -159,7 +202,7 @@ describe('CompanyForm', () => {
     enterValue(label, value);
     await submit();
 
-    expect(log).not.toHaveBeenCalled();
+    expect(add).not.toHaveBeenCalled();
     expect(getErrors()).toEqual([message]);
   });
 
@@ -173,7 +216,7 @@ describe('CompanyForm', () => {
     enterValue('Telefono numeris', '123');
     await submit();
 
-    expect(log).not.toHaveBeenCalled();
+    expect(add).not.toHaveBeenCalled();
     expect(getErrors()).toEqual(['Įveskite vardą', 'Įveskite pavardę', phoneError]);
   });
 
@@ -181,11 +224,11 @@ describe('CompanyForm', () => {
     await clickButton('Pridėti kontaktą');
     enterValue('Vardas', 'Jonas');
     await clickButton('Pridėti kontaktą');
-    expect(element.querySelectorAll('fieldset').length).toBe(2);
+    expect(element.querySelectorAll('fieldset fieldset').length).toBe(2);
 
     await clickButton('Pašalinti');
 
-    expect(element.querySelectorAll('fieldset').length).toBe(1);
+    expect(element.querySelectorAll('fieldset fieldset').length).toBe(1);
     expect(getInput('Vardas').value).toBe('');
   });
 });
