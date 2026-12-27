@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthStore } from '../../auth/auth-store';
+import { CommentList } from '../../comments/comment-list/comment-list';
 import { ProjectStore } from '../../projects/project-store';
 import { Button } from '../../shared/button';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
@@ -19,6 +20,7 @@ import { TaskStore } from '../task-store';
   selector: 'app-task-page',
   imports: [
     Button,
+    CommentList,
     ConfirmDialog,
     LoadState,
     Message,

@@ -22,7 +22,8 @@ export class UserStore {
       ? [...this.usersResource.value()].sort((a, b) => a.name.localeCompare(b.name, 'lt'))
       : [],
   );
-  readonly loading = this.usersResource.isLoading;
+  // Without a user nothing is known yet, for example for a moment after logging out.
+  readonly loading = computed(() => !this.authStore.user() || this.usersResource.isLoading());
   readonly errorMessage = computed(() => {
     const error = this.usersResource.error();
     return error ? errorMessage(error) : null;

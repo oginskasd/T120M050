@@ -1,0 +1,19 @@
+<div class="min-w-0 wrap-break-word">
+  <p class="text-sm text-slate-600">
+    <span class="font-semibold text-slate-800">{{ authorName() }}</span>
+    · {{ comment().createdAt | date: 'yyyy-MM-dd HH:mm' }}
+  </p>
+  <p class="mt-1 whitespace-pre-line">{{ comment().text }}</p>
+</div>
+
+@if (canDelete()) {
+  <button
+    appButton
+    type="button"
+    variant="secondary"
+    aria-label="Pašalinti komentarą"
+    (click)="deleteRequested.emit()"
+  >
+    Pašalinti
+  </button>
+}

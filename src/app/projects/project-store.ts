@@ -21,7 +21,8 @@ export class ProjectStore {
       ? [...this.projectsResource.value()].sort((a, b) => b.createdAt - a.createdAt)
       : [],
   );
-  readonly loading = this.projectsResource.isLoading;
+  // Without a user nothing is known yet, for example for a moment after logging out.
+  readonly loading = computed(() => !this.authStore.user() || this.projectsResource.isLoading());
   readonly errorMessage = computed(() => {
     const error = this.projectsResource.error();
     return error ? errorMessage(error) : null;

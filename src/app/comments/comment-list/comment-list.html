@@ -1,0 +1,30 @@
+<h2 class="mb-4 text-xl font-semibold">Komentarai</h2>
+
+<app-load-state
+  [loading]="commentsResource.isLoading()"
+  [errorMessage]="errorMessage()"
+  [emptyText]="items().length ? null : 'Komentarų dar nėra'"
+  (retry)="commentsResource.reload()"
+>
+  <ul class="divide-y divide-slate-200 rounded-xl bg-white shadow-sm">
+    @for (item of items(); track item.comment.id) {
+      <li>
+        <app-comment-item
+          [comment]="item.comment"
+          [authorName]="item.authorName"
+          [canDelete]="item.canDelete"
+          (deleteRequested)="askToDelete(item.comment.id)"
+        />
+      </li>
+    }
+  </ul>
+</app-load-state>
+
+<app-comment-form [taskId]="taskId()" class="mt-6 block" />
+
+<app-confirm-dialog
+  message="Ar tikrai norite pašalinti šį komentarą?"
+  [busy]="deleting()"
+  [errorMessage]="deleteError()"
+  (confirmed)="remove()"
+/>

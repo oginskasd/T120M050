@@ -30,7 +30,8 @@ export class TaskStore {
       ? [...this.tasksResource.value()].sort((a, b) => b.createdAt - a.createdAt)
       : [],
   );
-  readonly loading = this.tasksResource.isLoading;
+  // Without a user nothing is known yet, for example for a moment after logging out.
+  readonly loading = computed(() => !this.authStore.user() || this.tasksResource.isLoading());
   readonly errorMessage = computed(() => {
     const error = this.tasksResource.error();
     return error ? errorMessage(error) : null;

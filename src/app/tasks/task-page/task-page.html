@@ -50,6 +50,8 @@
     } @else {
       <p class="mt-6 text-slate-600">Keisti ir šalinti gali tik užduoties autorius.</p>
     }
+
+    <app-comment-list [taskId]="task.id" class="mt-10 block" />
   }
 </app-load-state>
 

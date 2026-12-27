@@ -1,0 +1,11 @@
+<form [formRoot]="commentForm">
+  <fieldset [disabled]="commentForm().submitting()" class="space-y-3">
+    <app-text-field [field]="commentForm.text" label="Komentaras" [multiline]="true" />
+
+    @if (saveError(); as reason) {
+      <app-message type="error">Nepavyko išsaugoti. {{ reason }}</app-message>
+    }
+
+    <button appButton type="submit">Komentuoti</button>
+  </fieldset>
+</form>

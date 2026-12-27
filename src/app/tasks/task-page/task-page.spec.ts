@@ -1,7 +1,9 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
 import { AuthStore } from '../../auth/auth-store';
+import { CommentStore } from '../../comments/comment-store';
 import { ProjectStore } from '../../projects/project-store';
 import { UserStore } from '../../users/user-store';
 import { Task } from '../task';
@@ -31,6 +33,7 @@ describe('TaskPage', () => {
   const update = vi.fn<TaskStore['update']>();
   const setStatus = vi.fn<TaskStore['setStatus']>();
   const remove = vi.fn<TaskStore['remove']>();
+  const list = vi.fn<CommentStore['list']>(() => of([]));
   let navigate: ReturnType<typeof vi.spyOn>;
   const ready = { loading: signal(false), errorMessage: signal(null), reload: vi.fn() };
 
@@ -47,6 +50,7 @@ describe('TaskPage', () => {
       providers: [
         provideRouter([]),
         { provide: AuthStore, useValue: { user } },
+        { provide: CommentStore, useValue: { list } },
         {
           provide: TaskStore,
           useValue: {
@@ -97,6 +101,9 @@ describe('TaskPage', () => {
     const link = details.querySelector('a')!;
     expect(link.textContent).toContain('Projektas project-01');
     expect(link.getAttribute('href')).toBe('/projects/project-01');
+
+    expect(list).toHaveBeenCalledWith('task-01');
+    expect(element.querySelector('app-comment-list')?.textContent).toContain('Komentarų dar nėra');
   });
 
   it('says that the task was not found, but only after loading', async () => {
@@ -158,7 +165,7 @@ describe('TaskPage', () => {
     let finish = () => {};
     remove.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     getButton('Pašalinti', element.querySelector('app-page-header')!)!.click();
-    const dialog = element.querySelector<HTMLDialogElement>('app-confirm-dialog dialog')!;
+    const dialog = element.querySelector<HTMLDialogElement>(':scope > app-confirm-dialog dialog')!;
     expect(dialog.open).toBe(true);
     expect(dialog.textContent).toContain('Kartu bus pašalinti ir jos komentarai.');
     expect(remove).not.toHaveBeenCalled();
@@ -178,7 +185,7 @@ describe('TaskPage', () => {
   it('stays on the page and shows the reason when the removal fails', async () => {
     remove.mockRejectedValueOnce(Object.assign(new Error(), { code: 'PERMISSION_DENIED' }));
     getButton('Pašalinti', element.querySelector('app-page-header')!)!.click();
-    const dialog = element.querySelector<HTMLDialogElement>('app-confirm-dialog dialog')!;
+    const dialog = element.querySelector<HTMLDialogElement>(':scope > app-confirm-dialog dialog')!;
     getButton('Pašalinti', dialog)!.click();
 
     await vi.waitFor(() => expect(dialog.textContent).toContain('Nepavyko pašalinti. Trūksta'));
