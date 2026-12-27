@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { AuthStore } from '../../auth/auth-store';
 import { ProjectStore } from '../../projects/project-store';
 import { UserStore } from '../../users/user-store';
 import { Task } from '../task';
@@ -38,6 +39,7 @@ describe('TasksPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        { provide: AuthStore, useValue: { user: signal({ uid: 'user-2' }) } },
         {
           provide: TaskStore,
           useValue: {
@@ -122,5 +124,45 @@ describe('TasksPage', () => {
     openForm.click();
     await fixture.whenStable();
     expect(element.querySelector('[role="status"]')).toBeNull();
+  });
+
+  it('filters the tasks with the controls above the list', async () => {
+    const bar = element.querySelector('app-task-filter-bar')!;
+    const labels = Array.from(bar.querySelectorAll('label'));
+    const controls = labels.map((label) =>
+      label.querySelector<HTMLSelectElement>('input, select')!,
+    );
+    expect(labels.map((label) => label.querySelector('span')?.textContent)).toEqual([
+      'Paieška',
+      'Projektas',
+      'Būsena',
+      'Rodyti',
+      'Rikiuoti',
+    ]);
+    expect(controls.slice(1).map((select) => select.selectedOptions[0].text.trim())).toEqual([
+      'Visi projektai',
+      'Visos būsenos',
+      'Visos užduotys',
+      'Naujausios viršuje',
+    ]);
+
+    async function choose(index: number, value: string): Promise<string[]> {
+      controls[index].value = value;
+      controls[index].dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      const links = Array.from(element.querySelectorAll('app-task-card a'));
+      return links.map((link) => link.textContent!.trim());
+    }
+
+    tasks.set([
+      TASK,
+      { ...TASK, id: 'task-02', title: 'Kito žmogaus', ownerId: 'user-1', projectId: 'project-02' },
+    ]);
+    expect(await choose(3, 'created')).toEqual(['Sukurti formą']);
+    expect(await choose(3, 'all')).toEqual(['Sukurti formą', 'Kito žmogaus']);
+    expect(await choose(1, 'project-01')).toEqual(['Sukurti formą']);
+    expect(await choose(0, 'kito')).toEqual([]);
+    expect(element.textContent).toContain('Pagal pasirinktus filtrus užduočių nerasta');
+    expect(element.textContent).not.toContain('Užduočių dar nėra');
   });
 });

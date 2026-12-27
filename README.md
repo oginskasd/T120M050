@@ -1,59 +1,51 @@
-# ProjectTasks
+# Projektų užduotys
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.0.
+Komandos užduočių programėlė. Prisijungę naudotojai kuria projektus ir užduotis, priskiria jas vieni kitiems ir rašo komentarus. Visi pakeitimai kitiems matomi iš karto. Keisti ir šalinti įrašą gali tik jo autorius.
 
-## Development server
+Sukurta su Angular 22, Tailwind CSS ir Firebase (Realtime Database, Authentication).
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Paleidimas
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Programa veiks adresu http://localhost:4200. Testai paleidžiami komanda `npm test`.
 
-```bash
-ng generate --help
-```
+## Firebase paruošimas
 
-## Building
+Šakoje jau nurodytas veikiantis Firebase projektas. Norint naudoti savo:
 
-To build the project run:
+1. Firebase konsolėje sukurkite projektą ir Realtime Database, o skiltyje Authentication įjunkite Email/Password.
+2. Projekto reikšmes įrašykite į `src/app/firebase.config.ts`.
+3. Realtime Database skirtuke Data pasirinkite Import JSON ir įkelkite `seed.json`. Importas pakeičia visą duomenų bazę, todėl jį atlikite prieš registruodami pirmą naudotoją.
+4. Skirtuke Rules įklijuokite `database.rules.json` turinį ir spauskite Publish.
 
-```bash
-ng build
-```
+## Duomenų struktūra
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+| Šaka                            | Laukai                                                                                         |
+| ------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `users/{uid}`                   | `name`                                                                                         |
+| `projects/{projectId}`          | `name`, `description`, `ownerId`, `createdAt`                                                  |
+| `tasks/{taskId}`                | `title`, `description`, `projectId`, `status`, `dueDate`, `assigneeId`, `ownerId`, `createdAt` |
+| `comments/{taskId}/{commentId}` | `text`, `authorId`, `createdAt`                                                                |
 
-## Running unit tests
+- Projektas turi daug užduočių (`projectId`), užduotis turi daug komentarų (jie saugomi po užduoties raktu).
+- `ownerId`, `authorId` ir `assigneeId` yra naudotojo UID.
+- Slaptažodžius saugo tik Firebase Authentication, duomenų bazėje jų nėra.
+- Prieigą ir duomenų teisingumą tikrina `database.rules.json`.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Komponentų struktūra
 
-```bash
-ng test
-```
+| Aplankas       | Turinys                                                                               |
+| -------------- | ------------------------------------------------------------------------------------- |
+| `app/auth`     | Prisijungimo ir registracijos puslapis, maršrutų apsauga                              |
+| `app/projects` | Projektų sąrašas, projekto puslapis ir forma                                          |
+| `app/tasks`    | Užduočių sąrašas su filtrais, užduoties puslapis ir forma                             |
+| `app/comments` | Užduoties komentarai                                                                  |
+| `app/users`    | Naudotojų vardai                                                                      |
+| `app/layout`   | Puslapio antraštė                                                                     |
+| `app/shared`   | Bendri komponentai: laukai, mygtukas, dialogai, pranešimai, įkėlimo ir klaidų būsenos |
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Puslapiai (`*-page`) skaito duomenis iš saugyklų (`*-store.ts`) ir perduoda juos paprastiems komponentams. Duomenis Firebase skaito ir rašo tik saugyklos, o prisijungimą prieš atidarant puslapį patikrina `auth-guard.ts`.

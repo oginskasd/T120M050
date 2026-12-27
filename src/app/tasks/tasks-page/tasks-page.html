@@ -8,10 +8,12 @@
   <app-message type="success" class="mb-4">Užduotis išsaugota</app-message>
 }
 
+<app-task-filter-bar [filters]="filters" [projects]="projectStore.projects()" class="mb-6" />
+
 <app-load-state
   [loading]="loading()"
   [errorMessage]="errorMessage()"
-  [emptyText]="tasks().length ? null : 'Užduočių dar nėra'"
+  [emptyText]="emptyText()"
   (retry)="reload()"
 >
   <app-task-list [tasks]="tasks()" />

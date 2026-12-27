@@ -1,0 +1,10 @@
+<app-text-field
+  [field]="filters().search"
+  label="Paieška"
+  placeholder="Ieškoti pagal pavadinimą"
+  class="sm:col-span-2 lg:col-span-4"
+/>
+<app-select-field [field]="filters().projectId" label="Projektas" [options]="projectOptions()" />
+<app-select-field [field]="filters().status" label="Būsena" [options]="statusOptions" />
+<app-select-field [field]="filters().show" label="Rodyti" [options]="showOptions" />
+<app-select-field [field]="filters().sort" label="Rikiuoti" [options]="sortOptions" />
