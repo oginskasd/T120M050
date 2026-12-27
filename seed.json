@@ -1,0 +1,191 @@
+{
+  "users": {
+    "seed-ona": {
+      "name": "Ona Petrauskienė"
+    },
+    "seed-tomas": {
+      "name": "Tomas Kazlauskas"
+    },
+    "seed-ruta": {
+      "name": "Rūta Jankauskaitė"
+    }
+  },
+  "projects": {
+    "project-01": {
+      "name": "Bibliotekos svetainės atnaujinimas",
+      "description": "Nauja miesto bibliotekos svetainė su knygų paieška ir renginių kalendoriumi.",
+      "ownerId": "seed-ona",
+      "createdAt": 1796115600000
+    },
+    "project-02": {
+      "name": "Studentų konferencija",
+      "description": "Pavasario konferencijos organizavimas: programa, pranešėjai ir registracija.",
+      "ownerId": "seed-tomas",
+      "createdAt": 1796288400000
+    },
+    "project-03": {
+      "name": "Dviračių nuomos programėlė",
+      "description": "Mobilioji programėlė dviračių nuomai mieste.",
+      "ownerId": "seed-ruta",
+      "createdAt": 1796461200000
+    },
+    "project-04": {
+      "name": "Vidinis mokymų portalas",
+      "description": "Projektas dar tik planuojamas, užduočių kol kas nėra.",
+      "ownerId": "seed-ona",
+      "createdAt": 1796720400000
+    }
+  },
+  "tasks": {
+    "task-01": {
+      "title": "Parengti svetainės struktūrą",
+      "description": "Surašyti visus puslapius ir jų tarpusavio ryšius.",
+      "projectId": "project-01",
+      "status": "done",
+      "dueDate": "2026-12-11",
+      "assigneeId": "seed-ona",
+      "ownerId": "seed-ona",
+      "createdAt": 1796202000000
+    },
+    "task-02": {
+      "title": "Sukurti knygų paieškos formą",
+      "description": "Paieška pagal pavadinimą, autorių ir leidimo metus.",
+      "projectId": "project-01",
+      "status": "in_progress",
+      "dueDate": "2027-01-15",
+      "assigneeId": "seed-tomas",
+      "ownerId": "seed-ona",
+      "createdAt": 1796378400000
+    },
+    "task-03": {
+      "title": "Suderinti spalvas ir šriftus",
+      "description": "Patikrinti, ar tekstas gerai įskaitomas ir telefone.",
+      "projectId": "project-01",
+      "status": "todo",
+      "dueDate": "2027-01-22",
+      "assigneeId": "seed-ruta",
+      "ownerId": "seed-tomas",
+      "createdAt": 1796545800000
+    },
+    "task-04": {
+      "title": "Perkelti renginių archyvą",
+      "description": "",
+      "projectId": "project-01",
+      "status": "todo",
+      "dueDate": "",
+      "assigneeId": "",
+      "ownerId": "seed-ona",
+      "createdAt": 1796821200000
+    },
+    "task-05": {
+      "title": "Pakviesti pranešėjus",
+      "description": "Išsiųsti kvietimus dešimčiai pranešėjų ir sekti atsakymus.",
+      "projectId": "project-02",
+      "status": "in_progress",
+      "dueDate": "2027-01-12",
+      "assigneeId": "seed-tomas",
+      "ownerId": "seed-tomas",
+      "createdAt": 1796396400000
+    },
+    "task-06": {
+      "title": "Užsakyti konferencijos salę",
+      "description": "Reikia bent 120 vietų ir projektoriaus.",
+      "projectId": "project-02",
+      "status": "done",
+      "dueDate": "2026-12-18",
+      "assigneeId": "seed-ona",
+      "ownerId": "seed-tomas",
+      "createdAt": 1796468400000
+    },
+    "task-07": {
+      "title": "Paruošti registracijos formą",
+      "description": "Forma turi rinkti vardą, el. paštą ir pasirinktą sekciją.",
+      "projectId": "project-02",
+      "status": "todo",
+      "dueDate": "2027-02-01",
+      "assigneeId": "",
+      "ownerId": "seed-ruta",
+      "createdAt": 1796894100000
+    },
+    "task-08": {
+      "title": "Nupiešti žemėlapio eskizą",
+      "description": "Žemėlapyje turi matytis laisvi dviračiai ir stotelės.",
+      "projectId": "project-03",
+      "status": "in_progress",
+      "dueDate": "2027-01-09",
+      "assigneeId": "seed-ruta",
+      "ownerId": "seed-ruta",
+      "createdAt": 1796634000000
+    },
+    "task-09": {
+      "title": "Aprašyti nuomos kainas",
+      "description": "Kaina priklauso nuo laiko ir dviračio tipo.",
+      "projectId": "project-03",
+      "status": "todo",
+      "dueDate": "",
+      "assigneeId": "seed-ona",
+      "ownerId": "seed-ruta",
+      "createdAt": 1796990400000
+    },
+    "task-10": {
+      "title": "Išbandyti programėlę su naudotojais",
+      "description": "Pakviesti penkis žmones ir užrašyti jų pastabas.",
+      "projectId": "project-03",
+      "status": "todo",
+      "dueDate": "2027-02-15",
+      "assigneeId": "seed-tomas",
+      "ownerId": "seed-ona",
+      "createdAt": 1797256800000
+    }
+  },
+  "comments": {
+    "task-02": {
+      "comment-01": {
+        "text": "Ar paieška turi veikti ir be lietuviškų raidžių?",
+        "authorId": "seed-tomas",
+        "createdAt": 1796634000000
+      },
+      "comment-02": {
+        "text": "Taip, tai būtina, nes daug kas ieško iš telefono.",
+        "authorId": "seed-ona",
+        "createdAt": 1796638800000
+      },
+      "comment-03": {
+        "text": "Gerai, pridėsiu prie reikalavimų.",
+        "authorId": "seed-tomas",
+        "createdAt": 1796641200000
+      }
+    },
+    "task-03": {
+      "comment-04": {
+        "text": "Siūlau rinktis tamsesnę mėlyną, ji geriau matoma.",
+        "authorId": "seed-ruta",
+        "createdAt": 1796722800000
+      }
+    },
+    "task-05": {
+      "comment-05": {
+        "text": "Trys pranešėjai jau patvirtino dalyvavimą.",
+        "authorId": "seed-tomas",
+        "createdAt": 1797062400000
+      },
+      "comment-06": {
+        "text": "Puiku! Galiu padėti parašyti priminimus kitiems.",
+        "authorId": "seed-ruta",
+        "createdAt": 1797067800000
+      }
+    },
+    "task-08": {
+      "comment-07": {
+        "text": "Pirmas eskizas paruoštas, laukiu pastabų.",
+        "authorId": "seed-ruta",
+        "createdAt": 1797156000000
+      },
+      "comment-08": {
+        "text": "Atrodo aiškiai, tik stotelių ženklus padaryčiau didesnius.",
+        "authorId": "seed-ona",
+        "createdAt": 1797180300000
+      }
+    }
+  }
+}

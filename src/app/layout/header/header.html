@@ -1,0 +1,27 @@
+<header class="border-b border-slate-200 bg-white">
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+    <a routerLink="/" class="text-lg font-bold">Projektų užduotys</a>
+
+    @if (userName() !== null) {
+      <nav aria-label="Pagrindinis meniu" class="flex gap-2">
+        @for (link of links; track link.path) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="bg-blue-100 text-blue-800"
+            ariaCurrentWhenActive="page"
+            class="rounded-lg px-3 py-2 font-medium hover:bg-slate-100"
+          >
+            {{ link.label }}
+          </a>
+        }
+      </nav>
+
+      <div class="ml-auto flex items-center gap-4">
+        <span class="text-slate-600">{{ userName() }}</span>
+        <button appButton type="button" variant="secondary" (click)="logout.emit()">
+          Atsijungti
+        </button>
+      </div>
+    }
+  </div>
+</header>

@@ -1,0 +1,79 @@
+{
+  "rules": {
+    "users": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 40"
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "projects": {
+      ".read": "auth != null",
+      "$projectId": {
+        ".write": "auth != null && newData.exists() && (!data.exists() || data.child('ownerId').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['name', 'ownerId', 'createdAt'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 60"
+        },
+        "description": {
+          ".validate": "newData.isString() && newData.val().length <= 300"
+        },
+        "ownerId": { ".validate": "newData.val() === auth.uid" },
+        "createdAt": {
+          ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "tasks": {
+      ".read": "auth != null",
+      "$taskId": {
+        ".write": "auth != null && (!data.exists() || data.child('ownerId').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['title', 'projectId', 'status', 'ownerId', 'createdAt'])",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 80"
+        },
+        "description": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "projectId": {
+          ".validate": "newData.isString() && root.child('projects/' + newData.val() + '/ownerId').exists()"
+        },
+        "status": {
+          ".validate": "newData.val() === 'todo' || newData.val() === 'in_progress' || newData.val() === 'done'"
+        },
+        "dueDate": {
+          ".validate": "newData.isString() && newData.val().matches(/^([0-9]{4}-[0-9]{2}-[0-9]{2})?$/)"
+        },
+        "assigneeId": {
+          ".validate": "newData.isString() && (newData.val() === '' || root.child('users/' + newData.val() + '/name').exists())"
+        },
+        "ownerId": { ".validate": "newData.val() === auth.uid" },
+        "createdAt": {
+          ".validate": "newData.isNumber() && (!data.exists() || newData.val() === data.val())"
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "comments": {
+      "$taskId": {
+        ".read": "auth != null",
+        ".write": "auth != null && !newData.exists() && root.child('tasks/' + $taskId + '/ownerId').val() === auth.uid && !newData.parent().parent().child('tasks/' + $taskId).exists()",
+        "$commentId": {
+          ".write": "auth != null && ((!data.exists() && newData.exists()) || (data.child('authorId').val() === auth.uid && !newData.exists()))",
+          ".validate": "newData.hasChildren(['text', 'authorId', 'createdAt']) && root.child('tasks/' + $taskId + '/ownerId').exists()",
+          "text": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
+          },
+          "authorId": { ".validate": "newData.val() === auth.uid" },
+          "createdAt": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

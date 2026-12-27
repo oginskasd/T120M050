@@ -1,0 +1,21 @@
+<form [formRoot]="authForm" class="mx-auto max-w-sm space-y-4 rounded-xl bg-white p-6 shadow-sm">
+  <h1 class="text-center text-xl font-semibold">{{ texts().title }}</h1>
+
+  @if (mode() === 'register') {
+    <app-text-field [field]="authForm.name" label="Vardas" />
+  }
+  <app-text-field [field]="authForm.email" label="El. paštas" type="email" />
+  <app-text-field [field]="authForm.password" label="Slaptažodis" type="password" />
+
+  @if (authError(); as reason) {
+    <app-message type="error">{{ reason }}</app-message>
+  }
+
+  <button appButton type="submit" class="w-full" [disabled]="authForm().submitting()">
+    {{ texts().button }}
+  </button>
+
+  <a [routerLink]="texts().linkPath" class="block text-center text-blue-700 hover:underline">
+    {{ texts().link }}
+  </a>
+</form>
